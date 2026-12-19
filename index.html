@@ -11,6 +11,10 @@
     <title>メンテナンス情報</title>
 
     <style>
+        /* =====================================
+           基本設定
+        ===================================== */
+
         :root {
             color-scheme: light dark;
 
@@ -35,26 +39,43 @@
             }
         }
 
+        /* =====================================
+           リセット
+        ===================================== */
+
         * {
             box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
         }
 
         body {
             margin: 0;
             min-height: 100vh;
+
             display: flex;
             flex-direction: column;
             align-items: center;
+
             background: var(--bg-color);
             color: var(--text-color);
+
             font-family: sans-serif;
             text-align: center;
         }
 
+        /* =====================================
+           メイン
+        ===================================== */
+
         .main {
             width: 100%;
             max-width: 500px;
+
             padding: 30px 20px;
+
             line-height: 2;
             flex: 1;
         }
@@ -74,11 +95,20 @@
             margin: 8px 0;
         }
 
+        /* =====================================
+           テーブル
+        ===================================== */
+
         .main table {
             margin: 30px auto 0;
+
             border-collapse: collapse;
+
             background: var(--table-bg);
+
             width: 100%;
+            table-layout: fixed;
+
             text-align: left;
             line-height: 1.6;
         }
@@ -86,18 +116,22 @@
         .main th,
         .main td {
             padding: 12px 16px;
+
             border: 1px solid var(--border-color);
+
             overflow-wrap: anywhere;
+            min-width: 0;
         }
 
         .main th {
             background: var(--table-header-bg);
+
             white-space: nowrap;
+
             width: 110px;
         }
 
         .main td {
-            overflow-wrap: anywhere;
             white-space: pre-wrap;
         }
 
@@ -110,6 +144,27 @@
             color: #ff0033;
         }
 
+        /* =====================================
+           影響先リンク
+        ===================================== */
+
+        .main td.impact-link {
+            white-space: normal;
+            overflow-wrap: normal;
+        }
+
+        .main td.impact-link a {
+            display: inline;
+
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+
+        /* =====================================
+           詳細情報
+        ===================================== */
+
         .details {
             margin-top: 30px;
             text-align: left;
@@ -119,6 +174,10 @@
             white-space: pre-wrap;
             overflow-wrap: anywhere;
         }
+
+        /* =====================================
+           ステータスリンク
+        ===================================== */
 
         .status-link h2 {
             text-align: center;
@@ -131,11 +190,15 @@
 
         .button {
             display: inline-block;
+
             padding: 10px 24px;
+
             background: #ff0033;
             color: #ffffff;
+
             text-decoration: none;
             border-radius: 6px;
+
             transition: background 0.2s, transform 0.2s;
         }
 
@@ -152,14 +215,21 @@
             outline-offset: 3px;
         }
 
-        /* Loading Spinner */
+        /* =====================================
+           ローディング
+        ===================================== */
+
         .loading {
             display: flex;
             flex-direction: column;
+
             align-items: center;
             justify-content: center;
+
             gap: 12px;
+
             margin: 30px auto;
+
             color: var(--footer-color);
             font-size: 14px;
         }
@@ -167,9 +237,12 @@
         .spinner {
             width: 32px;
             height: 32px;
+
             border: 3px solid var(--border-color);
             border-top-color: var(--link-color);
+
             border-radius: 50%;
+
             animation: spin 0.8s linear infinite;
         }
 
@@ -179,33 +252,45 @@
             }
         }
 
-        .loading[hidden] {
-            display: none;
-        }
-
         @media (prefers-reduced-motion: reduce) {
             .spinner {
                 animation-duration: 2s;
             }
         }
 
-        /* Error */
+        /* =====================================
+           エラー
+        ===================================== */
+
         .error {
             margin-top: 30px;
             padding: 15px;
+
             border: 1px solid var(--border-color);
             background: var(--table-bg);
         }
 
+        /* =====================================
+           フッター
+        ===================================== */
+
         footer {
             width: 100%;
+
             padding: 20px;
+
             color: var(--footer-color);
+
             font-size: 14px;
             text-align: center;
         }
 
+        /* =====================================
+           スマートフォン
+        ===================================== */
+
         @media (max-width: 600px) {
+
             .main {
                 padding: 20px 16px;
             }
@@ -226,7 +311,40 @@
             .main td {
                 padding: 10px;
             }
+
+            .main th {
+                width: 85px;
+            }
         }
+
+        /* =====================================
+           小型スマートフォン
+        ===================================== */
+
+        @media (max-width: 360px) {
+
+            .main {
+                padding: 20px 12px;
+            }
+
+            .main h1 {
+                font-size: 19px;
+            }
+
+            .main table {
+                font-size: 13px;
+            }
+
+            .main th {
+                width: 75px;
+            }
+
+            .main th,
+            .main td {
+                padding: 8px;
+            }
+        }
+
     </style>
 </head>
 
@@ -235,15 +353,15 @@
     <main class="main" id="main">
 
         <!-- お知らせ -->
+
         <section class="announcement">
 
-            <h1 id="title">情報を取得しています</h1>
-
-            <p id="message">
-                サーバーから最新の情報を取得しています。
-            </p>
+            <h1 id="title">
+                情報を取得しています
+            </h1>
 
             <!-- Loading -->
+
             <div
                 class="loading"
                 id="loading"
@@ -251,16 +369,25 @@
                 aria-live="polite"
             >
                 <div class="spinner" aria-hidden="true"></div>
-                <span>情報を取得しています...</span>
+
+                <span>
+                    情報を取得しています...
+                </span>
             </div>
 
         </section>
 
 
         <!-- メンテナンス情報 -->
-        <section class="status" id="statusSection" hidden>
+
+        <section
+            class="status"
+            id="statusSection"
+            hidden
+        >
 
             <table>
+
                 <tbody>
 
                     <tr>
@@ -275,11 +402,8 @@
 
                     <tr>
                         <th scope="row">影響先</th>
-                        <td>
-                            <a href="https://www.taichi-youtube.jp">
-                                www.taichi-youtube.jp
-                            </a>
-                        </td>
+
+                        <td class="impact-link"><a href="https://www.taichi-youtube.jp">www.taichi-youtube.jp</a></td>
                     </tr>
 
                     <tr>
@@ -288,20 +412,27 @@
                     </tr>
 
                 </tbody>
+
             </table>
 
         </section>
 
 
         <!-- メンテナンス本文 -->
-        <section class="details" id="detailsSection" hidden>
+
+        <section
+            class="details"
+            id="detailsSection"
+            hidden
+        >
 
             <p id="body"></p>
 
         </section>
 
 
-        <!-- サービスステータス（常時表示） -->
+        <!-- サービスステータス -->
+
         <section class="status-link">
 
             <h2>
@@ -323,7 +454,13 @@
 
 
         <!-- エラー -->
-        <div id="error" class="error" hidden>
+
+        <div
+            id="error"
+            class="error"
+            role="alert"
+            hidden
+        >
 
             メンテナンス情報を取得できませんでした。
             しばらくしてから再読み込みしてください。
@@ -333,6 +470,8 @@
     </main>
 
 
+    <!-- フッター -->
+
     <footer>
         &copy; 2026 Taichi. All Rights Reserved.
     </footer>
@@ -340,15 +479,16 @@
 
     <script>
 
+        "use strict";
+
+
         // =====================================
         // API設定
         // =====================================
 
-        // API接続先
         const API_URL =
             "https://www.taichi-youtube.jp/api/maintenance";
 
-        // フォールバックJSON
         const FALLBACK_URL =
             "./maintenance-fallback.json";
 
@@ -361,27 +501,39 @@
 
             if (
                 !data ||
+                typeof data !== "object" ||
                 typeof data.enabled !== "boolean"
             ) {
-                throw new Error("Invalid maintenance data");
+                throw new Error(
+                    "Invalid maintenance data"
+                );
             }
 
-            for (const key of ["status", "reason", "body"]) {
+            for (const key of [
+                "status",
+                "reason",
+                "body"
+            ]) {
 
                 if (typeof data[key] !== "string") {
 
-                    throw new Error("Invalid field: " + key);
+                    throw new Error(
+                        "Invalid field: " + key
+                    );
 
                 }
 
             }
 
             if (
+                data.reopenAt !== undefined &&
                 data.reopenAt !== null &&
                 typeof data.reopenAt !== "string"
             ) {
 
-                throw new Error("Invalid reopenAt");
+                throw new Error(
+                    "Invalid reopenAt"
+                );
 
             }
 
@@ -424,25 +576,62 @@
 
 
         // =====================================
+        // HTML要素取得
+        // =====================================
+
+        const elements = {
+
+            title:
+                document.getElementById("title"),
+
+            loading:
+                document.getElementById("loading"),
+
+            statusSection:
+                document.getElementById("statusSection"),
+
+            detailsSection:
+                document.getElementById("detailsSection"),
+
+            status:
+                document.getElementById("status"),
+
+            reason:
+                document.getElementById("reason"),
+
+            reopenAt:
+                document.getElementById("reopenAt"),
+
+            body:
+                document.getElementById("body"),
+
+            error:
+                document.getElementById("error")
+
+        };
+
+
+        // =====================================
         // メンテナンス情報取得
         // =====================================
 
         async function loadMaintenance() {
 
-            const loading =
-                document.getElementById("loading");
+            elements.loading.hidden = false;
 
-            // ローディング開始
-            loading.hidden = false;
+            elements.error.hidden = true;
 
             let data;
 
             try {
 
                 // 1. APIから取得
+
                 data = await fetchJSON(API_URL);
 
-                console.log("Maintenance: API");
+                console.log(
+                    "Maintenance: API"
+                );
 
             } catch (apiError) {
 
@@ -454,9 +643,14 @@
                 try {
 
                     // 2. ローカルJSONから取得
-                    data = await fetchJSON(FALLBACK_URL);
 
-                    console.log("Maintenance: Fallback JSON");
+                    data = await fetchJSON(
+                        FALLBACK_URL
+                    );
+
+                    console.log(
+                        "Maintenance: Fallback JSON"
+                    );
 
                 } catch (fallbackError) {
 
@@ -467,18 +661,18 @@
 
                     showError();
 
-                    loading.hidden = true;
-
                     return;
 
                 }
 
+            } finally {
+
+                elements.loading.hidden = true;
+
             }
 
-            // ローディング終了
-            loading.hidden = true;
-
             // 3. 取得したデータを表示
+
             displayMaintenance(data);
 
         }
@@ -490,24 +684,9 @@
 
         function displayMaintenance(data) {
 
-            const title =
-                document.getElementById("title");
-
-            const message =
-                document.getElementById("message");
-
-            const statusSection =
-                document.getElementById("statusSection");
-
-            const detailsSection =
-                document.getElementById("detailsSection");
-
-            const error =
-                document.getElementById("error");
-
-
             // エラー表示を解除
-            error.hidden = true;
+
+            elements.error.hidden = true;
 
 
             // ---------------------------------
@@ -516,16 +695,12 @@
 
             if (data.enabled === false) {
 
-                title.textContent =
+                elements.title.textContent =
                     "サービスは正常に稼働しています";
 
-                message.textContent =
-                    "現在、通常どおりサービスをご利用いただけます。";
+                elements.statusSection.hidden = true;
 
-                // メンテナンス情報を非表示
-                statusSection.hidden = true;
-
-                detailsSection.hidden = true;
+                elements.detailsSection.hidden = true;
 
                 return;
 
@@ -536,31 +711,30 @@
             // メンテナンス中
             // ---------------------------------
 
-            title.textContent =
+            elements.title.textContent =
                 "システムメンテナンス中です";
 
-            message.textContent =
-                "ただいまメンテナンスを行っております。";
 
+            // API情報を反映
 
-            // APIの情報を反映
-            document.getElementById("status").textContent =
+            elements.status.textContent =
                 data.status;
 
-            document.getElementById("reason").textContent =
+            elements.reason.textContent =
                 data.reason;
 
-            document.getElementById("reopenAt").textContent =
+            elements.reopenAt.textContent =
                 data.reopenAt || "未定";
 
-            document.getElementById("body").textContent =
+            elements.body.textContent =
                 data.body;
 
 
             // 表・本文を表示
-            statusSection.hidden = false;
 
-            detailsSection.hidden = false;
+            elements.statusSection.hidden = false;
+
+            elements.detailsSection.hidden = false;
 
         }
 
@@ -571,20 +745,14 @@
 
         function showError() {
 
-            document.getElementById("title").textContent =
+            elements.title.textContent =
                 "情報を取得できません";
 
-            document.getElementById("message").textContent =
-                "サーバーとの通信に失敗しました。";
+            elements.statusSection.hidden = true;
 
-            document.getElementById("statusSection").hidden =
-                true;
+            elements.detailsSection.hidden = true;
 
-            document.getElementById("detailsSection").hidden =
-                true;
-
-            document.getElementById("error").hidden =
-                false;
+            elements.error.hidden = false;
 
         }
 
