@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#f0f4f8" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
 
-    <title>メンテナンス中</title>
+    <title>メンテナンス情報</title>
 
     <style>
         :root {
@@ -72,6 +72,7 @@
 
         .main p {
             margin: 8px 0;
+            overflow-wrap: anywhere;
         }
 
         .main table {
@@ -153,6 +154,13 @@
             text-align: center;
         }
 
+        .error {
+            margin-top: 30px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            background: var(--table-bg);
+        }
+
         @media (max-width: 600px) {
             .main {
                 padding: 20px 16px;
@@ -180,13 +188,11 @@
 
 <body>
 
-    <main class="main">
+    <main class="main" id="main">
 
         <section class="announcement">
-            <h1>システムメンテナンス中です</h1>
-
-            <p>ただいま緊急メンテナンスを行っております。</p>
-            <p>ご不便とご迷惑をおかけし、申し訳ございません。</p>
+            <h1 id="title">情報を取得しています</h1>
+            <p id="message">サーバーから最新の情報を取得しています。</p>
         </section>
 
         <section class="status">
@@ -194,12 +200,14 @@
                 <tbody>
                     <tr>
                         <th scope="row">状態</th>
-                        <td>サービスを停止中</td>
+                        <td id="status">取得中...</td>
                     </tr>
+
                     <tr>
                         <th scope="row">事由</th>
-                        <td>サーバーへのサイバー攻撃</td>
+                        <td id="reason">取得中...</td>
                     </tr>
+
                     <tr>
                         <th scope="row">影響先</th>
                         <td>
@@ -208,18 +216,19 @@
                             </a>
                         </td>
                     </tr>
+
                     <tr>
                         <th scope="row">再開日時</th>
-                        <td>未定</td>
+                        <td id="reopenAt">取得中...</td>
                     </tr>
                 </tbody>
             </table>
         </section>
 
         <section class="details">
-            <p>
-                現在、当サービスのサーバーへのサイバー攻撃により、
-                サーバーの保護のためにサービスを停止しています。
+
+            <p id="body">
+                メンテナンス情報を取得しています。
             </p>
 
             <h2>
@@ -231,13 +240,109 @@
                     サービスステータス
                 </a>
             </div>
+
         </section>
+
+        <div id="error" class="error" hidden>
+            メンテナンス情報を取得できませんでした。
+            しばらくしてから再読み込みしてください。
+        </div>
 
     </main>
 
     <footer>
         &copy; 2026 Taichi. All Rights Reserved.
     </footer>
+
+    <script>
+        // APIの接続先
+        const API_URL = "https://www.taichi-youtube.jp/api/maintenance";
+
+        async function loadMaintenance() {
+
+            try {
+
+                const response = await fetch(API_URL, {
+                    method: "GET",
+                    cache: "no-store",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("HTTP " + response.status);
+                }
+
+                const data = await response.json();
+
+                // メンテナンス状態
+                if (data.enabled === true) {
+
+                    document.getElementById("title").textContent =
+                        "システムメンテナンス中です";
+
+                    document.getElementById("message").textContent =
+                        "ただいまメンテナンスを行っております。";
+
+                } else if (data.enabled === false) {
+
+                    document.getElementById("title").textContent =
+                        "サービスは正常に稼働しています";
+
+                    document.getElementById("message").textContent =
+                        "現在、通常どおりサービスをご利用いただけます。";
+
+                } else {
+                    throw new Error("Invalid API response");
+                }
+
+                // APIの情報を反映
+                document.getElementById("status").textContent =
+                    data.status || (data.enabled ? "メンテナンス中" : "正常稼働中");
+
+                document.getElementById("reason").textContent =
+                    data.reason || "なし";
+
+                document.getElementById("reopenAt").textContent =
+                    data.reopenAt || "未定";
+
+                document.getElementById("body").textContent =
+                    data.body || "";
+
+                // API取得成功
+                document.getElementById("error").hidden = true;
+
+            } catch (error) {
+
+                console.error("Maintenance API Error:", error);
+
+                document.getElementById("title").textContent =
+                    "情報を取得できません";
+
+                document.getElementById("message").textContent =
+                    "サーバーとの通信に失敗しました。";
+
+                document.getElementById("error").hidden = false;
+
+                document.getElementById("status").textContent =
+                    "取得失敗";
+
+                document.getElementById("reason").textContent =
+                    "情報を取得できません";
+
+                document.getElementById("reopenAt").textContent =
+                    "不明";
+
+                document.getElementById("body").textContent =
+                    "";
+            }
+        }
+
+        // ページ読み込み時に実行
+        loadMaintenance();
+
+    </script>
 
 </body>
 </html>
