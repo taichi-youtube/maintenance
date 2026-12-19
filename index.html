@@ -72,7 +72,6 @@
 
         .main p {
             margin: 8px 0;
-            overflow-wrap: anywhere;
         }
 
         .main table {
@@ -98,6 +97,7 @@
 
         .main td {
             overflow-wrap: anywhere;
+            white-space: pre-wrap;
         }
 
         .main td a {
@@ -116,6 +116,11 @@
 
         .details h2 {
             text-align: center;
+        }
+
+        #body {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
         }
 
         .button-area {
@@ -146,19 +151,19 @@
             outline-offset: 3px;
         }
 
+        .error {
+            margin-top: 30px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            background: var(--table-bg);
+        }
+
         footer {
             width: 100%;
             padding: 20px;
             color: var(--footer-color);
             font-size: 14px;
             text-align: center;
-        }
-
-        .error {
-            margin-top: 30px;
-            padding: 15px;
-            border: 1px solid var(--border-color);
-            background: var(--table-bg);
         }
 
         @media (max-width: 600px) {
@@ -195,17 +200,17 @@
             <p id="message">サーバーから最新の情報を取得しています。</p>
         </section>
 
-        <section class="status">
+        <section class="status" id="statusSection" hidden>
             <table>
                 <tbody>
                     <tr>
                         <th scope="row">状態</th>
-                        <td id="status">取得中...</td>
+                        <td id="status"></td>
                     </tr>
 
                     <tr>
                         <th scope="row">事由</th>
-                        <td id="reason">取得中...</td>
+                        <td id="reason"></td>
                     </tr>
 
                     <tr>
@@ -219,17 +224,15 @@
 
                     <tr>
                         <th scope="row">再開日時</th>
-                        <td id="reopenAt">取得中...</td>
+                        <td id="reopenAt"></td>
                     </tr>
                 </tbody>
             </table>
         </section>
 
-        <section class="details">
+        <section class="details" id="detailsSection" hidden>
 
-            <p id="body">
-                メンテナンス情報を取得しています。
-            </p>
+            <p id="body"></p>
 
             <h2>
                 現在のサービス情報は以下のサイトからご覧いただけます。
@@ -255,91 +258,199 @@
     </footer>
 
     <script>
-        // APIの接続先
-        const API_URL = "https://www.taichi-youtube.jp/api/maintenance";
 
+        // API接続先
+        const API_URL =
+            "https://www.taichi-youtube.jp/api/maintenance";
+
+        // フォールバックJSON
+        const FALLBACK_URL =
+            "./maintenance-fallback.json";
+
+
+        // JSONデータの検証
+        function validateData(data) {
+
+            if (
+                !data ||
+                typeof data.enabled !== "boolean"
+            ) {
+                throw new Error("Invalid maintenance data");
+            }
+
+            for (const key of ["status", "reason", "body"]) {
+                if (typeof data[key] !== "string") {
+                    throw new Error("Invalid field: " + key);
+                }
+            }
+
+            if (
+                data.reopenAt !== null &&
+                typeof data.reopenAt !== "string"
+            ) {
+                throw new Error("Invalid reopenAt");
+            }
+
+            return data;
+        }
+
+
+        // JSON取得
+        async function fetchJSON(url) {
+
+            const response = await fetch(url, {
+                method: "GET",
+                cache: "no-store",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    "HTTP " + response.status
+                );
+            }
+
+            const data = await response.json();
+
+            return validateData(data);
+        }
+
+
+        // メンテナンス情報取得
         async function loadMaintenance() {
+
+            let data;
 
             try {
 
-                const response = await fetch(API_URL, {
-                    method: "GET",
-                    cache: "no-store",
-                    headers: {
-                        "Accept": "application/json"
-                    }
-                });
+                // 1. APIから取得
+                data = await fetchJSON(API_URL);
 
-                if (!response.ok) {
-                    throw new Error("HTTP " + response.status);
+                console.log("Maintenance: API");
+
+            } catch (apiError) {
+
+                console.warn(
+                    "API取得失敗。JSONへフォールバックします。",
+                    apiError
+                );
+
+                try {
+
+                    // 2. ローカルJSONから取得
+                    data = await fetchJSON(FALLBACK_URL);
+
+                    console.log("Maintenance: Fallback JSON");
+
+                } catch (fallbackError) {
+
+                    console.error(
+                        "API・JSON両方の取得に失敗しました。",
+                        fallbackError
+                    );
+
+                    showError();
+
+                    return;
                 }
-
-                const data = await response.json();
-
-                // メンテナンス状態
-                if (data.enabled === true) {
-
-                    document.getElementById("title").textContent =
-                        "システムメンテナンス中です";
-
-                    document.getElementById("message").textContent =
-                        "ただいまメンテナンスを行っております。";
-
-                } else if (data.enabled === false) {
-
-                    document.getElementById("title").textContent =
-                        "サービスは正常に稼働しています";
-
-                    document.getElementById("message").textContent =
-                        "現在、通常どおりサービスをご利用いただけます。";
-
-                } else {
-                    throw new Error("Invalid API response");
-                }
-
-                // APIの情報を反映
-                document.getElementById("status").textContent =
-                    data.status || (data.enabled ? "メンテナンス中" : "正常稼働中");
-
-                document.getElementById("reason").textContent =
-                    data.reason || "なし";
-
-                document.getElementById("reopenAt").textContent =
-                    data.reopenAt || "未定";
-
-                document.getElementById("body").textContent =
-                    data.body || "";
-
-                // API取得成功
-                document.getElementById("error").hidden = true;
-
-            } catch (error) {
-
-                console.error("Maintenance API Error:", error);
-
-                document.getElementById("title").textContent =
-                    "情報を取得できません";
-
-                document.getElementById("message").textContent =
-                    "サーバーとの通信に失敗しました。";
-
-                document.getElementById("error").hidden = false;
-
-                document.getElementById("status").textContent =
-                    "取得失敗";
-
-                document.getElementById("reason").textContent =
-                    "情報を取得できません";
-
-                document.getElementById("reopenAt").textContent =
-                    "不明";
-
-                document.getElementById("body").textContent =
-                    "";
             }
+
+            // 3. 取得したデータを表示
+            displayMaintenance(data);
         }
 
-        // ページ読み込み時に実行
+
+        // メンテナンス情報表示
+        function displayMaintenance(data) {
+
+            const title =
+                document.getElementById("title");
+
+            const message =
+                document.getElementById("message");
+
+            const statusSection =
+                document.getElementById("statusSection");
+
+            const detailsSection =
+                document.getElementById("detailsSection");
+
+            const error =
+                document.getElementById("error");
+
+
+            // エラー表示を解除
+            error.hidden = true;
+
+
+            // 通常稼働中
+            if (data.enabled === false) {
+
+                title.textContent =
+                    "サービスは正常に稼働しています";
+
+                message.textContent =
+                    "現在、通常どおりサービスをご利用いただけます。";
+
+                // メンテナンス用の表・本文を非表示
+                statusSection.hidden = true;
+                detailsSection.hidden = true;
+
+                return;
+            }
+
+
+            // メンテナンス中
+            title.textContent =
+                "システムメンテナンス中です";
+
+            message.textContent =
+                "ただいまメンテナンスを行っております。";
+
+
+            // 表示内容を反映
+            document.getElementById("status").textContent =
+                data.status;
+
+            document.getElementById("reason").textContent =
+                data.reason;
+
+            document.getElementById("reopenAt").textContent =
+                data.reopenAt || "未定";
+
+            document.getElementById("body").textContent =
+                data.body;
+
+
+            // 表・本文を表示
+            statusSection.hidden = false;
+            detailsSection.hidden = false;
+        }
+
+
+        // 両方の取得に失敗した場合
+        function showError() {
+
+            document.getElementById("title").textContent =
+                "情報を取得できません";
+
+            document.getElementById("message").textContent =
+                "サーバーとの通信に失敗しました。";
+
+            document.getElementById("statusSection").hidden =
+                true;
+
+            document.getElementById("detailsSection").hidden =
+                true;
+
+            document.getElementById("error").hidden =
+                false;
+        }
+
+
+        // 実行
         loadMaintenance();
 
     </script>
